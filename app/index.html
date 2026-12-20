@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Orang Ganteng</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fef2f2;
+            color: #1f2937;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+        .card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 650px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(220, 38, 38, 0.12);
+            border-top: 6px solid #dc2626;
+            padding: 2rem;
+        }
+        .header {
+            border-bottom: 2px solid #fee2e2;
+            padding-bottom: 1rem;
+            margin-bottom: 1.25rem;
+        }
+        h1 {
+            color: #dc2626;
+            font-size: 1.85rem;
+            margin-bottom: 0.5rem;
+        }
+        .badge {
+            display: inline-block;
+            background-color: #fee2e2;
+            color: #991b1b;
+            font-size: 0.875rem;
+            font-weight: 600;
+            padding: 0.4rem 0.85rem;
+            border-radius: 9999px;
+        }
+        .intro {
+            margin-bottom: 1.25rem;
+            color: #4b5563;
+            line-height: 1.5;
+        }
+        .info-grid {
+            display: grid;
+            gap: 0.75rem;
+            margin-bottom: 1.75rem;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background-color: #fff5f5;
+            border-left: 4px solid #ef4444;
+            border-radius: 6px;
+        }
+        .label {
+            font-weight: 600;
+            color: #7f1d1d;
+        }
+        .value {
+            color: #111827;
+            text-align: right;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #dc2626;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            transition: background-color 0.2s ease;
+        }
+        .btn:hover {
+            background-color: #b91c1c;
+        }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <header class="header">
+            <h1>Web Orang Ganteng</h1>
+            <span class="badge">Status: Profil Mahasiswa Aktif</span>
+        </header>
+
+        <p class="intro">Selamat datang di halaman profil mahasiswa. Berikut adalah rincian data diri yang terdaftar:</p>
+
+        <section class="info-grid">
+            <div class="info-row">
+                <span class="label">Nama</span>
+                <span class="value">Christiano K.K Wanda</span>
+            </div>
+            <div class="info-row">
+                <span class="label">NIM</span>
+                <span class="value">26110007</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Kelas</span>
+                <span class="value">A</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Universitas</span>
+                <span class="value">Uyelindo</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Tahun Ajaran</span>
+                <span class="value">2026/2027</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Program Studi</span>
+                <span class="value">Sistem Informasi S1</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Mata Kuliah</span>
+                <span class="value">Teknologi Platform</span>
+            </div>
+        </section>
+
+        <a class="btn" href="tampilkan.php">Lihat Data dari Database &rarr;</a>
+    </main>
+</body>
+</html>

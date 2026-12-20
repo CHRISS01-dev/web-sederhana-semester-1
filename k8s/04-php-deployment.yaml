@@ -1,0 +1,145 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: php
+  namespace: web-orang-ganteng
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: php
+  template:
+    metadata:
+      labels:
+        app: php
+    spec:
+      containers:
+      - name: php-fpm
+        image: php:8.2-fpm-alpine
+        command: ["/bin/sh", "-c"]
+        args:
+          - |
+            apk add --no-cache postgresql-dev &&
+            docker-php-ext-install pgsql pdo_pgsql &&
+            docker-php-ext-enable pgsql pdo_pgsql &&
+            echo "date.timezone = Asia/Makassar" > /usr/local/etc/php/conf.d/timezone.ini &&
+            php-fpm
+        ports:
+        - containerPort: 9000
+        env:
+        - name: DB_HOST
+          value: postgres-service
+        - name: DB_NAME
+          valueFrom:
+            secretKeyRef:
+              name: db-secrets
+              key: db-name
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: db-secrets
+              key: db-username
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: db-secrets
+              key: db-password
+        volumeMounts:
+        - name: php-scripts
+          mountPath: /var/www/html
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+      volumes:
+      - name: php-scripts
+        configMap:
+          name: app-php-files
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-php-files
+  namespace: web-orang-ganteng
+data:
+  tampilkan.php: |
+    <?php
+    $host = getenv('DB_HOST');
+    $dbname = getenv('DB_NAME');
+    $user = getenv('DB_USER');
+    $pass = getenv('DB_PASSWORD');
+
+    $conn = pg_connect("host=$host dbname=$dbname user=$user password=$pass");
+
+    if (!$conn) {
+        die("<div style='background:#fee2e2;color:#991b1b;padding:1rem;border-radius:8px;'>Gagal terhubung ke database</div>");
+    }
+
+    $result = pg_query($conn, "SELECT * FROM catatan ORDER BY dibuat_pada DESC");
+    ?>
+    <!DOCTYPE html>
+    <html lang="id">
+    <head>
+        <meta charset="UTF-8">
+        <title>Web Orang Ganteng - Data Catatan</title>
+        <style>
+            body { font-family: 'Segoe UI', Arial, sans-serif; background: #fef2f2; color: #1f2937; padding: 2rem 1rem; }
+            .wrapper { max-width: 850px; margin: 0 auto; background: #ffffff; border-radius: 12px; border-top: 6px solid #dc2626; box-shadow: 0 10px 25px rgba(220, 38, 38, 0.12); padding: 2rem; }
+            h1 { color: #dc2626; margin-bottom: 0.75rem; }
+            .status { display: inline-block; background: #fee2e2; color: #991b1b; padding: 0.5rem 1rem; border-radius: 8px; font-weight: 600; margin-bottom: 1.5rem; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+            th, td { padding: 0.85rem; text-align: left; border-bottom: 1px solid #fecaca; }
+            th { background-color: #dc2626; color: #ffffff; }
+            tr:nth-child(even) { background-color: #fff5f5; }
+            a { color: #dc2626; text-decoration: none; font-weight: 600; }
+            a:hover { text-decoration: underline; }
+        </style>
+    </head>
+    <body>
+        <main class="wrapper">
+            <h1>Web Orang Ganteng - Data Catatan</h1>
+            <p class="status">Terhubung ke PostgreSQL (Kubernetes)</p>
+
+            <?php if ($result && pg_num_rows($result) > 0): ?>
+                <table>
+                    <tr>
+                        <th>ID</th>
+                        <th>Judul</th>
+                        <th>Isi</th>
+                        <th>Dibuat Pada</th>
+                    </tr>
+                    <?php while ($row = pg_fetch_assoc($result)): ?>
+                    <tr>
+                        <td><?= htmlspecialchars($row['id']) ?></td>
+                        <td><?= htmlspecialchars($row['judul']) ?></td>
+                        <td><?= htmlspecialchars($row['isi']) ?></td>
+                        <td><?= htmlspecialchars($row['dibuat_pada']) ?></td>
+                    </tr>
+                    <?php endwhile; ?>
+                </table>
+            <?php else: ?>
+                <p>Belum ada data.</p>
+            <?php endif; ?>
+
+            <a href="index.html">&larr; Kembali ke Halaman Utama</a>
+        </main>
+    </body>
+    </html>
+    <?php
+    pg_close($conn);
+    ?>
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: php-service
+  namespace: web-orang-ganteng
+spec:
+  selector:
+    app: php
+  ports:
+  - port: 9000
+    targetPort: 9000

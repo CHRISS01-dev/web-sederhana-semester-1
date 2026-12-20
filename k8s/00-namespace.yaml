@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: web-orang-ganteng
+  labels:
+    owner: christiano-wanda
+    nim: "26110007"
